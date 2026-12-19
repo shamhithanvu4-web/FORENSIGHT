@@ -1,0 +1,122 @@
+[build-system]
+requires = ["setuptools>=69.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forensight"
+version = "2.0.0"
+description = "FORENSIGHT — Local Digital Forensics & Cyber Investigation Workbench"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "FORENSIGHT Maintainers" }]
+dependencies = [
+    "streamlit>=1.40.0,<2.0.0",
+    "pillow>=13.0.0,<14.0.0",
+    "cryptography>=50.0.0,<52.0.0",
+    "defusedxml>=0.7.1,<0.8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0.3,<10.0.0",
+    "pytest-cov>=6.0.0,<8.0.0",
+    "ruff>=0.7.0,<1.0.0",
+    "mypy>=1.14.1,<2.0.0",
+    "pip-audit>=2.7.0,<3.0.0",
+    "pre-commit>=3.8.0,<5.0.0",
+]
+
+[project.scripts]
+forensight = "forensight.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "W",
+    "F",
+    "I",
+    "N",
+    "UP",
+    "B",
+    "A",
+    "C4",
+    "DTZ",
+    "ISC",
+    "PIE",
+    "PT",
+    "RET",
+    "RUF",
+    "S",
+    "SIM",
+    "T20",
+]
+ignore = [
+    "S101",  # assert used in tests and internal invariants
+    "S603",  # subprocess calls are explicit and parameterised in CLI/benchmarks
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S104", "S105", "S106", "S108", "S324", "T201"]
+"scripts/**" = ["T201", "S105", "S106"]
+"src/forensight/forensics/hashing.py" = ["S324"]  # MD5/SHA-1 explicitly required for forensic hash lab
+"src/forensight/forensics/ctf.py" = ["S105"]
+"src/forensight/cli.py" = ["T201"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = [
+    "streamlit.*",
+    "defusedxml.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra -q --strict-markers"
+markers = [
+    "unit: fast isolated unit tests",
+    "integration: workflow and persistence integration tests",
+    "security: hostile input and tamper-resistance tests",
+    "performance: benchmark budget regression tests",
+    "ui: streamlit AppTest smoke tests",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["src/forensight"]
+omit = [
+    "src/forensight/__main__.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+fail_under = 85
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+]
